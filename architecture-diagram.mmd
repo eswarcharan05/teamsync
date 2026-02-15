@@ -1,0 +1,71 @@
+graph TB
+    subgraph "Client Layer"
+        WEB[Web Client]
+        MOBILE[Mobile App]
+    end
+
+    subgraph "API Gateway Layer"
+        GATEWAY[API Gateway :8080<br/>- Routing<br/>- Rate Limiting<br/>- Authentication Filter]
+    end
+
+    subgraph "Microservices Layer"
+        AUTH[Auth Service :8081<br/>- User Registration<br/>- Login/Logout<br/>- JWT Management<br/>- Password Reset]
+        
+        CHAT[Chat Service :8082<br/>- Real-time Messaging<br/>- WebSocket Handler<br/>- Channels/Workspaces<br/>- Message History]
+        
+        USER[User Service :8083<br/>- Profile Management<br/>- Presence Status<br/>- User Search<br/>- Workspace Membership]
+        
+        FILE[File Service :8084<br/>- File Upload/Download<br/>- S3 Integration<br/>- Thumbnail Generation<br/>- Metadata Storage]
+        
+        NOTIF[Notification Service :8085<br/>- Email Notifications<br/>- Push Notifications<br/>- Event Processing<br/>- User Preferences]
+    end
+
+    subgraph "Data Layer"
+        POSTGRES[(PostgreSQL<br/>- Users<br/>- Messages<br/>- Workspaces<br/>- Channels)]
+        
+        REDIS[(Redis<br/>- Session Cache<br/>- Active Users<br/>- Rate Limiting<br/>- Pub/Sub)]
+        
+        S3[AWS S3 / MinIO<br/>- File Storage<br/>- Images<br/>- Attachments]
+    end
+
+    subgraph "Message Broker"
+        KAFKA[Apache Kafka<br/>- message.sent<br/>- user.joined<br/>- file.uploaded<br/>- workspace.created]
+    end
+
+    WEB --> GATEWAY
+    MOBILE --> GATEWAY
+    
+    GATEWAY --> AUTH
+    GATEWAY --> CHAT
+    GATEWAY --> USER
+    GATEWAY --> FILE
+    
+    AUTH --> POSTGRES
+    AUTH --> REDIS
+    AUTH -.->|Publish Events| KAFKA
+    
+    CHAT --> POSTGRES
+    CHAT --> REDIS
+    CHAT -.->|WebSocket| WEB
+    CHAT -.->|Publish Events| KAFKA
+    
+    USER --> POSTGRES
+    USER --> REDIS
+    USER -.->|Publish Events| KAFKA
+    
+    FILE --> POSTGRES
+    FILE --> S3
+    FILE -.->|Publish Events| KAFKA
+    
+    NOTIF -.->|Subscribe Events| KAFKA
+    
+    style GATEWAY fill:#4CAF50
+    style AUTH fill:#2196F3
+    style CHAT fill:#FF9800
+    style USER fill:#9C27B0
+    style FILE fill:#F44336
+    style NOTIF fill:#00BCD4
+    style KAFKA fill:#FFC107
+    style POSTGRES fill:#607D8B
+    style REDIS fill:#E91E63
+    style S3 fill:#795548
